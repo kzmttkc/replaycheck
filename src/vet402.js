@@ -86,7 +86,7 @@ export async function checkBeforePay(url, method, env = process.env, fetchFn = f
     let id = ids.get(stored);
     if (!id) {
       const r = await getJson(
-        `${base}/resolve?method=${encodeURIComponent(method)}&q=${encodeURIComponent(url)}`,
+        `${base}/resolve?method=${encodeURIComponent(method)}&network=eip155%3A42220&q=${encodeURIComponent(url)}`,
         fetchFn,
         headers,
         signal,
@@ -96,7 +96,7 @@ export async function checkBeforePay(url, method, env = process.env, fetchFn = f
       remember(stored, id);
     }
     try {
-      const d = await getJson(`${base}/resources/${id}/decision?role=payer`, fetchFn, headers, signal);
+      const d = await getJson(`${base}/resources/${id}/decision?role=payer&network=eip155%3A42220`, fetchFn, headers, signal);
       const recommendation = String(d?.recommendation ?? '').trim().toUpperCase();
       if (!DECISIONS.has(recommendation)) return { checked: false, note: 'vet402: unknown recommendation' };
       return { checked: true, recommendation, resourceId: id };
